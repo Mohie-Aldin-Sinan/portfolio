@@ -295,7 +295,7 @@
   nav .logo i{background:var(--yellow);box-shadow:0 0 0 3px rgba(255,210,63,.28)}
   @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,210,63,0)}}
   nav .ind{background:var(--yellow)}
-  nav .links a.on:not(.cta),nav .links a:not(.cta):hover{color:#0F1B3D}
+  nav .links a.under:not(.cta){color:#0F1B3D}
   nav .links a.cta{background:var(--yellow);color:#0F1B3D}
   nav .links a.cta:hover,nav .links a.cta.on{background:#F4F1E8;color:#0F1B3D}
   .burger{background:var(--yellow)}.burger span{background:#0F1B3D}
@@ -505,6 +505,16 @@
   #education{padding-top:clamp(30px,5vw,64px);padding-bottom:clamp(40px,6vw,76px)}
   #skills{padding-top:clamp(48px,7.5vw,96px)}
   .ft-row{margin-top:0}
+
+  /* current section name on the nav bar (small screens) */
+  nav .sec{display:none}
+  @media(max-width:900px){nav .sec{display:block;margin-left:auto;margin-right:12px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}}
+
+  /* yellow scrollbar */
+  html{scrollbar-color:#FFD23F #0F1B3D;scrollbar-width:thin}
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:#0F1B3D}
+  ::-webkit-scrollbar-thumb{background:#FFD23F;border-radius:999px;border:2px solid #0F1B3D}
 </style>
 </head>
 <body>
@@ -531,10 +541,12 @@
 
 <nav id="nav">
   <a class="logo" href="#top"><i></i>Mohie</a>
+  <span class="sec" id="sec"></span>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   <div class="links" id="links">
     <i class="ind" id="ind"></i>
     <a href="#experience">Experience</a>
+    <a href="#education">Education</a>
     <a href="#skills">Skills</a>
     <a href="#projects">Projects</a>
     <a href="#certs">Certificates</a>
@@ -922,7 +934,9 @@
   if(!nav)return;
   var as=[].slice.call(links.querySelectorAll('a')),cur=null;
   function place(a){
-    if(!a||a.classList.contains('cta')||getComputedStyle(ind).display==='none'){ind.style.opacity=0;return}
+    var ok=a&&!a.classList.contains('cta')&&getComputedStyle(ind).display!=='none';
+    as.forEach(function(x){x.classList.toggle('under',!!ok&&x===a)});
+    if(!ok){ind.style.opacity=0;return}
     ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)';ind.style.opacity=1;
   }
   as.forEach(function(a){
@@ -934,7 +948,7 @@
   function spy(){
     var y=innerHeight*.35,found=null;
     ids.forEach(function(id,i){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=y)found=as[i]});
-    if(found!==cur){cur=found;as.forEach(function(a){a.classList.toggle('on',a===cur)});place(cur)}
+    if(found!==cur){cur=found;as.forEach(function(a){a.classList.toggle('on',a===cur)});place(cur);var sc=document.getElementById('sec');if(sc)sc.textContent=found?found.textContent:''}
     nav.classList.toggle('scrolled',scrollY>30);
   }
   addEventListener('scroll',spy,{passive:true});addEventListener('resize',function(){place(cur)});
